@@ -549,9 +549,13 @@ class KeyboardView(
         Haptics.tap(context)
     }
 
-    /** 键之间的缝也算最近那个键的，手指落在缝里不丢键。 */
+    /** 键之间的缝也算最近那个键的，手指落在缝里不丢键；字母键的命中边界再按 [HitBias] 向外让一点。 */
     private fun slotAt(x: Float, y: Float): KeySlot? = slots.minByOrNull { slot ->
-        val dx = maxOf(slot.bounds.left - x, 0f, x - slot.bounds.right)
+        val bias = (slot.key as? Key.Letter)?.let { HitBias.BY_LETTER[it.char] } ?: HitBias.NONE
+        val density = metrics.density
+        val left = slot.bounds.left - bias.leftDp * density
+        val right = slot.bounds.right + bias.rightDp * density
+        val dx = maxOf(left - x, 0f, x - right)
         val dy = maxOf(slot.bounds.top - y, 0f, y - slot.bounds.bottom)
         dx * dx + dy * dy
     }
