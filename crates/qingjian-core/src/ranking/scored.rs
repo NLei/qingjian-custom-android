@@ -40,14 +40,16 @@ pub struct Scored<'a> {
 /// 与 [`SortKey`] 的前几项同序，只是不拿文本做最后的平手项（预选边界上的平手谁留下无所谓）。
 pub type PreselectKey = u128;
 
-/// 排序键，越小越靠前。元组的顺序即排序规则，见模块文档；第五项是注音的声调代价，第六项是同输入串下的选择次数，
-/// 第七项是上下文得分（毫分，整数才能比较）。文本借自词库，键可以脱离 `Scored` 存放。
+/// 排序键，越小越靠前。元组的顺序即排序规则，见模块文档；第五项是注音的声调代价，第六项是多音节词里
+/// 是不是模糊/敲错命中（原样命中先排），第七项是同输入串下的选择次数，第八项是上下文得分（毫分，整数才能比较）。
+/// 文本借自词库，键可以脱离 `Scored` 存放。
 pub type SortKey<'a> = (
     Reverse<bool>,
     Reverse<usize>,
     usize,
     Reverse<bool>,
     u8,
+    bool,
     Reverse<u32>,
     Reverse<i64>,
     bool,
@@ -91,12 +93,16 @@ impl<'a> Scored<'a> {
 
     /// `choice` 是同输入串下的选择次数，`score` 是上下文得分（log 概率，已含用户加分与模糊音 / 敲错扣分）。
     pub(super) fn key(&self, choice: u32, score: f64) -> SortKey<'a> {
+        // 多音节词：原样命中排在模糊/敲错命中之前（`ciku` 开 c/ch 时先出 词库 而不是 吃苦）；
+        // 单字仍由 [super::defer_altered_chars] 把模糊字放在头几个原样字之后。
+        let altered_word = self.altered() && self.hit.pinyin.contains(' ');
         (
             Reverse(self.first_tier()),
             Reverse(self.coverage),
             self.abbreviated,
             Reverse(self.full_last),
             self.tone_cost,
+            altered_word,
             Reverse(choice),
             Reverse((score * 1000.0).round() as i64),
             self.altered(),

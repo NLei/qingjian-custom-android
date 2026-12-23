@@ -110,6 +110,37 @@ fn context_score_orders_within_the_same_structure() {
 }
 
 #[test]
+fn exact_multi_syllable_word_beats_fuzzy_one_even_with_higher_score() {
+    let mut items = vec![
+        Scored {
+            hit: hit("词库", "ci ku", 77, true),
+            full_last: true,
+            coverage: 4,
+            abbreviated: 0,
+            weight: 0,
+            penalty: 0.0,
+            tone_cost: 0,
+            split: false,
+        },
+        Scored {
+            hit: hit("吃苦", "chi ku", 674, true),
+            full_last: true,
+            coverage: 4,
+            abbreviated: 0,
+            weight: 0,
+            penalty: FUZZY_PENALTY,
+            tone_cost: 0,
+            split: false,
+        },
+    ];
+    // 模糊命中的 吃苦 上下文分更高（词频 674 减半仍高于 77）：原样命中的 词库 仍要排在前面
+    let by_context = |s: &Scored<'_>| (0, if s.hit.text == "吃苦" { -0.5 } else { -4.0 });
+    rank(&mut items, usize::MAX, by_context);
+    let texts: Vec<&str> = items.iter().map(|s| s.hit.text).collect();
+    assert_eq!(texts, ["词库", "吃苦"]);
+}
+
+#[test]
 fn fewer_abbreviated_syllables_win_at_equal_coverage() {
     let mut items = vec![
         Scored {
