@@ -140,9 +140,6 @@ class KeyboardSettingsActivity : PageActivity() {
                 ui.toggle(R.string.space_cursor_title, R.string.space_cursor_note, settings.spaceCursor) {
                     prefs.edit().putBoolean(Settings.KEY_SPACE_CURSOR, it).apply()
                 },
-                ui.toggle(R.string.voice_hold_space_title, R.string.voice_hold_space_note, settings.voiceHoldSpace) {
-                    prefs.edit().putBoolean(Settings.KEY_VOICE_HOLD_SPACE, it).apply()
-                },
                 ui.toggle(R.string.keep_chinese_title, R.string.keep_chinese_note, settings.keepChinese) {
                     prefs.edit().putBoolean(Settings.KEY_KEEP_CHINESE, it).apply()
                 },

@@ -23,7 +23,7 @@ object SecretStore {
     /** 没存过、或解不开（钥匙没了：清过应用数据之类）返回 null。 */
     fun load(context: Context): String? = prefs(context).getString(KEY_CIPHER, null)?.let(::open)
 
-    /** 加密成可以存进 prefs 的一串（Base64 的 IV + 密文）；别的密钥（语音识别那份）也用它，同一把钥匙。 */
+    /** 加密成可以存进 prefs 的一串（Base64 的 IV + 密文），云端密钥用它保管。 */
     fun seal(secret: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
         val sealed = cipher.iv + cipher.doFinal(secret.toByteArray(Charsets.UTF_8))

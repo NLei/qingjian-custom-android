@@ -20,7 +20,6 @@ import app.qingjian.inputmethod.panel.KeyboardPickerPanel
 import app.qingjian.inputmethod.panel.PanelActions
 import app.qingjian.inputmethod.panel.PanelKind
 import app.qingjian.inputmethod.panel.ToolbarPanel
-import app.qingjian.inputmethod.panel.VoicePanel
 import app.qingjian.inputmethod.panel.clipboard.ClipboardPanel
 import app.qingjian.inputmethod.panel.clipboard.PiecesPanel
 import app.qingjian.inputmethod.panel.editor.FloatingEditor
@@ -108,16 +107,8 @@ class InputPanel(
             PanelKind.CANDIDATES -> CandidateGrid(context, palette, actions, header, settings.textSize.scale)
             PanelKind.CLIPBOARD, PanelKind.PHRASES -> ClipboardPanel(context, palette, actions, header, phrasesFirst = kind == PanelKind.PHRASES)
             PanelKind.PIECES -> PiecesPanel(context, palette, actions, header, text)
-            // 语音面板带着回调，由 [openVoice] 盖上
-            PanelKind.VOICE -> return
         }
         cover(kind, panel)
-    }
-
-    /** 盖上语音面板：右边那块写 [actionLabel]，点各块接回 [actions]。 */
-    fun openVoice(actionLabel: String, actions: VoicePanel.Actions): VoicePanel {
-        close()
-        return VoicePanel(context, palette, actionLabel, actions).also { cover(PanelKind.VOICE, it) }
     }
 
     private fun cover(kind: PanelKind, panel: View) {

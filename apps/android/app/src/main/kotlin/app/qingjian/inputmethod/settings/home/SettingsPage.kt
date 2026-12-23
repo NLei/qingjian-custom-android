@@ -24,9 +24,7 @@ import app.qingjian.inputmethod.settings.page.CloudSettingsActivity
 import app.qingjian.inputmethod.settings.page.DictionariesActivity
 import app.qingjian.inputmethod.settings.page.InputSettingsActivity
 import app.qingjian.inputmethod.settings.page.KeyboardSettingsActivity
-import app.qingjian.inputmethod.settings.page.VoiceSettingsActivity
 import app.qingjian.inputmethod.settings.widget.SettingsWidgets
-import app.qingjian.inputmethod.voice.VoiceConfig
 
 /**
  * 设置 tab：顶上是「青简是不是当前输入法」，下面按 打字 / 学语言 / 剪贴板 / 联网服务 / 数据与关于 分组，
@@ -41,7 +39,7 @@ class SettingsPage(private val activity: Activity, private val ui: SettingsWidge
     private fun signature(settings: Settings) = listOf(
         ImeState.of(activity), settings.layout, settings.theme, settings.appearance, settings.inputOptions.learningLanguage,
         settings.recordClipboard, settings.clipboardLimit, ClipboardSync.enabled(activity),
-        CloudConfig.load(activity).ready, VoiceConfig.load(activity).provider,
+        CloudConfig.load(activity).ready,
     )
 
     override fun stale() = signature(Settings.load(activity)) != shown
@@ -78,9 +76,6 @@ class SettingsPage(private val activity: Activity, private val ui: SettingsWidge
                 R.string.section_online,
                 ui.entry(Icon.CLOUD, R.string.section_cloud, activity.getString(if (CloudConfig.load(activity).ready) R.string.value_set else R.string.value_unset)) {
                     open(CloudSettingsActivity::class.java)
-                },
-                ui.entry(Icon.MIC, R.string.page_voice, activity.getString(if (VoiceConfig.load(activity).provider == VoiceConfig.PROVIDER_NONE) R.string.value_unset else R.string.value_set)) {
-                    open(VoiceSettingsActivity::class.java)
                 },
                 footer = R.string.online_note,
             ))

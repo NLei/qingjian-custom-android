@@ -13,7 +13,6 @@ mod options;
 mod session;
 mod store;
 mod strip;
-mod voice;
 
 pub use assembly::{assemble, assemble_translation};
 pub use cloud::{CloudSettings, test_connection};
@@ -31,4 +30,3 @@ pub use store::{
     shuangpin_choices, shuangpin_keycaps, stats, stats_detail, vocabulary,
 };
 pub use strip::{StripHit, StripMeta, StripPainter};
-pub use voice::{VoiceSettings, test_voice};

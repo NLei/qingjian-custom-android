@@ -363,16 +363,6 @@ class Composer(private val engine: Engine, private val host: Host) {
         commit(text)
     }
 
-    /** 开始说话前：组句落下（同回车），识别出的字接在后面。 */
-    fun prepareVoice() {
-        if (composing) settle()
-    }
-
-    /** 识别出的字上屏：过引擎（繁体输出、输入历史与统计）；不过引擎的输入框与引擎没装好时原样上屏。 */
-    fun commitVoice(text: String) {
-        if (engine.ready && !directInput) apply(engine.commitVoice(text)) else commit(text)
-    }
-
     fun select(index: Int) = apply(engine.select(index))
 
     /** 展开面板里点了「全部 / 单字」。 */

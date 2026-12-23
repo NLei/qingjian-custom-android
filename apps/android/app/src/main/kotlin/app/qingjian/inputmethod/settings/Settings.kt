@@ -46,8 +46,6 @@ data class Settings(
     val partner: String?,
     /** 长按挑语言时另一边固定中文。 */
     val keepChinese: Boolean,
-    /** 按住空格不动进语音（缺省开）；关了长按空格只挪光标。 */
-    val voiceHoldSpace: Boolean,
     /** 全键盘拼音与英文键盘上手指划过字母连成一串（缺省关）。 */
     val swipeInput: Boolean,
     /** 在键上往下一划上屏键上角标的数字或符号（缺省开），不用长按出气泡。 */
@@ -124,7 +122,6 @@ data class Settings(
         const val KEY_LANGUAGE = "language"
         const val KEY_PARTNER = "language_partner"
         const val KEY_KEEP_CHINESE = "keep_chinese"
-        const val KEY_VOICE_HOLD_SPACE = "voice_hold_space"
         const val KEY_SWIPE_INPUT = "swipe_input"
         const val KEY_FLICK_SYMBOLS = "flick_symbols"
         const val KEY_FLICK_DIRECTION = "flick_direction"
@@ -251,7 +248,7 @@ data class Settings(
                 heightPercent = prefs.getInt(KEY_HEIGHT, 100).coerceIn(HEIGHT_MIN, HEIGHT_MAX),
                 fullscreenAdapt = prefs.getBoolean(KEY_FULLSCREEN, true),
                 bottomLeft = BottomAction.of(prefs.getString(KEY_BOTTOM_LEFT, null), BottomAction.SWITCH_INPUT_METHOD),
-                bottomRight = BottomAction.of(prefs.getString(KEY_BOTTOM_RIGHT, null), BottomAction.VOICE),
+                bottomRight = BottomAction.of(prefs.getString(KEY_BOTTOM_RIGHT, null), BottomAction.HIDE_KEYBOARD),
                 haptic = prefs.getBoolean(KEY_HAPTIC, true),
                 hapticStrength = HapticStrength.of(prefs.getString(KEY_HAPTIC_STRENGTH, null)),
                 keyPopup = prefs.getBoolean(KEY_POPUP, true),
@@ -268,7 +265,6 @@ data class Settings(
                 language = prefs.getString(KEY_LANGUAGE, null),
                 partner = prefs.getString(KEY_PARTNER, null),
                 keepChinese = prefs.getBoolean(KEY_KEEP_CHINESE, true),
-                voiceHoldSpace = prefs.getBoolean(KEY_VOICE_HOLD_SPACE, true),
                 swipeInput = prefs.getBoolean(KEY_SWIPE_INPUT, false),
                 flickSymbols = prefs.getBoolean(KEY_FLICK_SYMBOLS, true),
                 flickDirection = FlickDirection.of(prefs.getString(KEY_FLICK_DIRECTION, null)),

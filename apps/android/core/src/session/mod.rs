@@ -11,14 +11,13 @@ mod options;
 mod prediction;
 mod scheme;
 mod swipe;
-mod voice;
 
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use qingjian_core::{
-    CandidateList, Engine, NoTranscriber, RomajiComposer, ShapeDecoder, SurroundingText,
-    SwipeDecoder, SwipeLexicon, TraditionalVariant, Transcriber, differs_from_lead,
+    CandidateList, Engine, RomajiComposer, ShapeDecoder, SurroundingText, SwipeDecoder,
+    SwipeLexicon, TraditionalVariant, differs_from_lead,
 };
 
 use crate::frame::{Frame, FrameCandidate};
@@ -89,9 +88,6 @@ pub struct Session {
     /// 快捷翻译、常用语编辑这些工具框开着：打的字不进应用，不发云联想。
     tools_open: bool,
 
-    /// Rust 侧的语音识别方（云端、离线模型）；系统识别器在壳里，不经这里。
-    transcriber: Box<dyn Transcriber>,
-
     /// 滑行轨迹的解码。
     swipe_decoder: Box<dyn SwipeDecoder>,
 
@@ -127,7 +123,6 @@ impl Session {
             after_commit: None,
             follow_up_at: None,
             cleared: None,
-            transcriber: Box::new(NoTranscriber),
             swipe_decoder: Box::new(ShapeDecoder),
             swipe_pinyin: OnceLock::new(),
             swipe_english: OnceLock::new(),

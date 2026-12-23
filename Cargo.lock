@@ -3917,7 +3917,6 @@ dependencies = [
  "qingjian-predict",
  "qingjian-render",
  "qingjian-translate",
- "qingjian-voice",
  "serde",
  "serde_json",
  "thiserror 2.0.21",

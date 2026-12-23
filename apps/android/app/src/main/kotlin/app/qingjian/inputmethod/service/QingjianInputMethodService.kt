@@ -36,7 +36,6 @@ import app.qingjian.inputmethod.keyboard.layout.Key
 import app.qingjian.inputmethod.keyboard.layout.KeyboardLayout
 import app.qingjian.inputmethod.panel.PanelActions
 import app.qingjian.inputmethod.panel.PanelKind
-import app.qingjian.inputmethod.panel.VoicePanel
 import app.qingjian.inputmethod.panel.clipboard.ClipboardPanel
 import app.qingjian.inputmethod.panel.editor.FloatingEditor
 import app.qingjian.inputmethod.panel.editor.PhraseEditor
@@ -53,15 +52,13 @@ import app.qingjian.inputmethod.settings.Settings
 import app.qingjian.inputmethod.settings.ToolbarTool
 import app.qingjian.inputmethod.settings.home.MainActivity
 import app.qingjian.inputmethod.settings.page.CloudSettingsActivity
-import app.qingjian.inputmethod.settings.page.VoiceSettingsActivity
 import app.qingjian.inputmethod.theme.Palette
 import app.qingjian.inputmethod.translate.QuickTranslate
 import app.qingjian.inputmethod.translate.TranslateBar
-import app.qingjian.inputmethod.voice.VoiceInput
 
 /** 输入法服务：管生命周期、设置与视图，输入逻辑在 [Composer]。 */
 class QingjianInputMethodService :
-    InputMethodService(), Composer.Host, CandidateBarView.Listener, KeyboardView.Listener, PanelActions, VoiceInput.Host,
+    InputMethodService(), Composer.Host, CandidateBarView.Listener, KeyboardView.Listener, PanelActions,
     GameMode.Host {
     private lateinit var engine: Engine
     private lateinit var composer: Composer
@@ -109,9 +106,6 @@ class QingjianInputMethodService :
 
     private lateinit var quickTranslate: QuickTranslate
 
-    /** 语音输入：长按空格、工具栏话筒、全面屏底栏的语音键都进它。 */
-    private lateinit var voice: VoiceInput
-
     /** 返回键关了面板，它的抬起也要吞掉。 */
     private var backConsumed = false
 
@@ -142,14 +136,12 @@ class QingjianInputMethodService :
         engine = Engine(this) {
             composer.onEngineReady()
             cloud.sync()
-            cloud.syncVoice()
             contacts.sync()
         }
         contacts = ContactsSync(this, engine)
         cloud = CloudServices(this, engine)
         composer = Composer(engine, this)
         quickTranslate = QuickTranslate(engine) { currentInputConnection }
-        voice = VoiceInput(this, engine, this)
         Settings.load(this).let { settings ->
             composer.restoreLanguages(
                 Language.of(settings.language, Language.CHINESE),
@@ -176,8 +168,6 @@ class QingjianInputMethodService :
     }
 
     override fun onCreateInputView(): View {
-        // 键盘重建，开着的语音面板跟着没了
-        voice.cancel()
         val target = game.target()
         AppLog.info("create input view${if (target != null) " (game keyboard)" else ""}")
         val gameSettings = target?.let { GameKeyboard.load(this) }
@@ -305,7 +295,6 @@ class QingjianInputMethodService :
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
-        voice.cancel()
         closeEditor()
         panel?.close()
         composer.abandon()
@@ -441,7 +430,6 @@ class QingjianInputMethodService :
     override fun onToolbar(tool: ToolbarTool) = when (tool) {
         ToolbarTool.EMOJI -> openPanel(PanelKind.EMOJI)
         ToolbarTool.KEYBOARDS -> openPanel(PanelKind.KEYBOARDS)
-        ToolbarTool.VOICE -> voiceInput()
         ToolbarTool.SYMBOLS -> openPanel(PanelKind.SYMBOLS)
         ToolbarTool.CLIPBOARD -> clipboard()
         ToolbarTool.TRANSLATE -> toggleTranslate()
@@ -459,11 +447,6 @@ class QingjianInputMethodService :
     }
 
     override fun closePanel() {
-        // 返回键关的是语音面板：这一段不要了
-        if (voice.active) {
-            voice.cancel()
-            return
-        }
         val candidates = panel?.openPanel == PanelKind.CANDIDATES
         panel?.close()
         // 单字是展开面板里的筛选：收起就回到全部候选
@@ -543,7 +526,6 @@ class QingjianInputMethodService :
 
     private fun onBottomAction(action: BottomAction) = when (action) {
         BottomAction.SWITCH_INPUT_METHOD -> switchInputMethod()
-        BottomAction.VOICE -> voiceInput()
         BottomAction.CLIPBOARD -> clipboard()
         BottomAction.HIDE_KEYBOARD -> onHideKeyboard()
         BottomAction.NONE -> Unit
@@ -564,10 +546,8 @@ class QingjianInputMethodService :
 
     override fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
-    override fun voiceNeedsSetup() = needsSetup(getString(R.string.voice_needs_setup), VoiceSettingsActivity::class.java)
-
     /**
-     * 要先配好才能用的功能（语音、快捷翻译）：在工具栏的位置放一句提示，点它打开 [page]；
+     * 要先配好才能用的功能（快捷翻译）：在工具栏的位置放一句提示，点它打开 [page]；
      * 不只弹 toast：toast 一闪就过，也没有去设置的路。键盘没建起来时退回 toast。
      */
     private fun needsSetup(message: String, page: Class<*>) {
@@ -714,47 +694,13 @@ class QingjianInputMethodService :
         showKeyboard()
     }
 
-    /** 工具栏的话筒、全面屏底栏的语音键：点一下开始说，说完点「完成」。 */
-    private fun voiceInput() {
-        voice.start(holding = false)
-    }
-
-    override fun onVoiceHold(): Boolean = voice.start(holding = true)
-
-    override fun onVoiceDrag(screenX: Float, screenY: Float) = voice.drag(screenX, screenY)
-
-    override fun onVoiceRelease(cancel: Boolean) = voice.release(cancel)
-
     override fun onSwipe(input: String) = composer.onSwipe(input)
 
     override fun onBackspaceDown() = composer.onBackspaceDown()
 
     override fun onClearBefore() = composer.clearBefore()
 
-    // 回车键写的字（发送、搜索…）照搬到面板右边的键上；多行框没有动作，写「完成」
-    override fun openVoicePanel(actions: VoicePanel.Actions): VoicePanel? =
-        panel?.openVoice((editor?.enterLabel ?: enterLabel) ?: getString(R.string.voice_done), actions)
-
     override fun hideKeyboard() = onHideKeyboard()
-
-    override fun closeVoicePanel() {
-        panel?.close()
-    }
-
-    override fun prepareVoice() = composer.prepareVoice()
-
-    // 走 [connection]：快捷翻译、常用语编辑条开着时字进编辑条
-    override fun composeVoice(text: String) {
-        val connection = connection ?: return
-        connection.setComposingText(text, 1)
-        if (text.isEmpty()) connection.finishComposingText()
-    }
-
-    override fun commitVoice(text: String) = composer.commitVoice(text)
-
-    override fun performVoiceAction() {
-        if (editor == null && enterLabel != null) performEditorAction()
-    }
 
     override fun onResizeDrag(deltaPx: Float, done: Boolean) {
         val keyboard = panel?.keyboard ?: return

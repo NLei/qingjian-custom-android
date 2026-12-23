@@ -7,7 +7,6 @@ import android.os.Looper
 import app.qingjian.inputmethod.cloud.CloudConfig
 import app.qingjian.inputmethod.core.frame.Frame
 import app.qingjian.inputmethod.core.strip.StripImage
-import app.qingjian.inputmethod.voice.VoiceConfig
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.concurrent.thread
@@ -28,9 +27,6 @@ class Engine(context: Context, private val onReady: () -> Unit) {
 
     /** 交给 Rust 的补充译词配置的摘要；0 是关着（新装配的引擎也是关着）。 */
     private var glossSignature = 0
-
-    /** 交给 Rust 的语音识别配置的摘要；0 是没配（新装配的引擎也是）。 */
-    private var voiceSignature = 0
 
     /** 第几次装配；卸下或重装时加一，晚到的旧装配结果直接销毁。 */
     private var generation = 0
@@ -61,7 +57,6 @@ class Engine(context: Context, private val onReady: () -> Unit) {
                 } else {
                     handle = created
                     glossSignature = 0
-                    voiceSignature = 0
                     cloudSignature = 0
                     cloudConnected = false
                     predicting = false
@@ -249,45 +244,6 @@ class Engine(context: Context, private val onReady: () -> Unit) {
     fun setAppearance(theme: String, textScale: Float) {
         appearance = theme to textScale
         if (ready) Native.setAppearance(handle, theme, textScale)
-    }
-
-    /** 识别出的一段文字上屏：Core 转繁体、记输入历史与统计。 */
-    fun commitVoice(text: String): Frame = Frame.parse(Native.commitVoice(handle, text))
-
-    /**
-     * 按「语音识别」设置换识别方，null 或没配好是不用。同一份配置不重交，只记摘要，不留密钥明文。
-     */
-    fun setVoice(config: VoiceConfig?) {
-        val json = config?.takeIf { it.ready }?.toJson()
-        val signature = json?.hashCode() ?: 0
-        if (!ready || signature == voiceSignature) return
-        voiceSignature = signature
-        Native.setVoice(handle, json)
-    }
-
-    /** Rust 侧有能用的识别方（云端、离线模型）：「语音识别」里配好了。 */
-    val voiceAvailable: Boolean get() = ready && Native.voiceAvailable(handle)
-
-    fun voiceStart(sampleRate: Int) {
-        if (ready) Native.voiceStart(handle, sampleRate)
-    }
-
-    fun voiceFeed(samples: ShortArray) {
-        if (ready) Native.voiceFeed(handle, samples)
-    }
-
-    fun voiceFinish() {
-        if (ready) Native.voiceFinish(handle)
-    }
-
-    fun voiceCancel() {
-        if (ready) Native.voiceCancel(handle)
-    }
-
-    /** 识别的一件事：（partial / final / error，文字）；没有为 null。 */
-    fun pollVoice(): Pair<String, String>? {
-        val json = (if (ready) Native.pollVoice(handle) else null)?.let(::JSONObject) ?: return null
-        return json.getString("kind") to json.getString("text")
     }
 
     fun reset() {

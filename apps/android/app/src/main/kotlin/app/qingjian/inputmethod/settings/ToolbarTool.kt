@@ -9,7 +9,6 @@ import app.qingjian.inputmethod.panel.base.PanelIcons.Icon
 enum class ToolbarTool(val label: String, val icon: Icon) {
     EMOJI("表情", Icon.EMOJI),
     KEYBOARDS("切换键盘", Icon.KEYBOARD),
-    VOICE("语音", Icon.MIC),
     SYMBOLS("符号", Icon.SYMBOLS),
     CLIPBOARD("剪贴板", Icon.CLIPBOARD),
     TRANSLATE("翻译", Icon.TRANSLATE),
@@ -22,7 +21,7 @@ enum class ToolbarTool(val label: String, val icon: Icon) {
 
     companion object {
         /** 没定制过的工具栏，也是「恢复默认」回到的样子。 */
-        val DEFAULT = listOf(EMOJI, KEYBOARDS, VOICE, SYMBOLS, CLIPBOARD, TRANSLATE, RESIZE)
+        val DEFAULT = listOf(EMOJI, KEYBOARDS, SYMBOLS, CLIPBOARD, TRANSLATE, RESIZE)
 
         /** 存的是逗号分隔的名字；没存过为 null，用 [DEFAULT]；空串是全部移除了。认不出的名字（降级装回旧版）跳过。 */
         fun parse(value: String?): List<ToolbarTool> {

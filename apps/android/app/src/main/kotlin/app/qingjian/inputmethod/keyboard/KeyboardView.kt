@@ -51,15 +51,6 @@ class KeyboardView(
         /** 九宫格拼音列里点了一项。 */
         fun onSideItem(item: String)
 
-        /** 按住空格不动到点（开着「长按空格说话」）：开始说话，返回开没开起来；没开起来照旧进挪光标。 */
-        fun onVoiceHold(): Boolean
-
-        /** 按着空格说话时手指挪到了屏幕上 ([screenX], [screenY])：语音面板按它亮起撤回或发送。 */
-        fun onVoiceDrag(screenX: Float, screenY: Float)
-
-        /** 按着空格说话的手指抬起（松在哪块上由语音面板定）；[cancel] 是手指被系统收走。 */
-        fun onVoiceRelease(cancel: Boolean)
-
         /** 滑完一笔：[input] 是轨迹与各字母键几何的 JSON，交 Rust 解码。 */
         fun onSwipe(input: String)
 
@@ -116,14 +107,13 @@ class KeyboardView(
     private val longPress = Runnable { openChoices() }
 
     /**
-     * 按着空格的那根手指；横着滑开就进挪光标（「空格滑动移动光标」开着时），按住不动到点进语音（关着「长按空格说话」或语音开不起来时进挪光标），
+     * 按着空格的那根手指；横着滑开就进挪光标（「空格滑动移动光标」开着时），按住不动到点也进挪光标，
      * 这两种抬手都不出空格。
      */
     private var spacePointer = -1
     private var spaceAnchorX = 0f
     private var spaceAnchorY = 0f
     private var cursorMode = false
-    private var voiceMode = false
     private val spaceHold = Runnable { onSpaceHold() }
 
     /**
@@ -280,8 +270,7 @@ class KeyboardView(
                         spaceAnchorX = event.getX(index)
                         spaceAnchorY = event.getY(index)
                         cursorMode = false
-                        voiceMode = false
-                        timer.postDelayed(spaceHold, if (settings.voiceHoldSpace) VOICE_HOLD_MS else LONG_PRESS_MS)
+                        timer.postDelayed(spaceHold, LONG_PRESS_MS)
                     }
 
                     choicesOf(slot.key).isNotEmpty() && !choicePopup.showing -> {
@@ -326,12 +315,10 @@ class KeyboardView(
                 val slot = pressed.remove(pointer)
                 val choosing = pointer == longPressPointer && choicePopup.showing
                 val movedCursor = pointer == spacePointer && cursorMode
-                val spoke = pointer == spacePointer && voiceMode
                 if (pointer == spacePointer) {
                     timer.removeCallbacks(spaceHold)
                     spacePointer = -1
                     cursorMode = false
-                    voiceMode = false
                 }
                 if (pointer == longPressPointer) {
                     timer.removeCallbacks(longPress)
@@ -342,7 +329,6 @@ class KeyboardView(
                         if (choiceKey == Key.Language) listener.onLanguageChoice(chosen) else listener.onKeyChoice(choiceItems[chosen])
                     }
                     slot?.key == Key.Backspace -> timer.removeCallbacks(repeatBackspace)
-                    spoke -> listener.onVoiceRelease(cancel = false)
                     movedCursor -> Unit
                     slot != null -> listener.onKey(slot.key)
                 }
@@ -481,24 +467,10 @@ class KeyboardView(
         )
     }
 
-    /** 按住空格不动到点：开着「长按空格说话」先试语音，开不起来（还不能用、没权限）退回挪光标（挪光标也关着就当普通空格）。 */
+    /** 按住空格不动到点：进挪光标（「空格滑动移动光标」关着就当普通空格）。 */
     private fun onSpaceHold() {
-        if (spacePointer < 0 || cursorMode || voiceMode) return
-        if (settings.voiceHoldSpace && listener.onVoiceHold()) {
-            voiceMode = true
-            Haptics.hold(context)
-            invalidate()
-            return
-        }
+        if (spacePointer < 0 || cursorMode) return
         if (settings.spaceCursor) enterCursorMode()
-    }
-
-    /** 按着空格说话：手指挪到哪儿交给语音面板（它盖在键盘上，按屏幕坐标对）。 */
-    private fun trackVoice(event: MotionEvent) {
-        val at = event.findPointerIndex(spacePointer)
-        if (at < 0) return
-        getLocationOnScreen(screenLocation)
-        listener.onVoiceDrag(screenLocation[0] + event.getX(at), screenLocation[1] + event.getY(at))
     }
 
     /** 按住空格到点：进挪光标。 */
@@ -510,7 +482,6 @@ class KeyboardView(
 
     /** 按着空格横着滑：横向滑开一段（比竖向多）就进挪光标，之后每 [CURSOR_STEP_DP] 挪一格。 */
     private fun trackCursor(event: MotionEvent) {
-        if (voiceMode) return trackVoice(event)
         val at = event.findPointerIndex(spacePointer)
         if (at < 0) return
         val dx = event.getX(at) - spaceAnchorX
@@ -531,11 +502,8 @@ class KeyboardView(
         timer.removeCallbacks(repeatBackspace)
         timer.removeCallbacks(longPress)
         timer.removeCallbacks(spaceHold)
-        // 说着话的手指被系统收走（来电、键盘重建）：当取消
-        if (voiceMode) listener.onVoiceRelease(cancel = true)
         spacePointer = -1
         cursorMode = false
-        voiceMode = false
         longPressPointer = -1
         if (choicePopup.showing) choicePopup.finish()
     }
@@ -564,9 +532,6 @@ class KeyboardView(
         const val REPEAT_DELAY_MS = 400L
         const val REPEAT_INTERVAL_MS = 50L
         const val LONG_PRESS_MS = 350L
-
-        /** 按住空格不动这么久进语音（开着「长按空格说话」时）。 */
-        const val VOICE_HOLD_MS = 400L
         const val TRACK_SLOP_DP = 10f
 
         /** 顺着方向划多远算划出符号：点按时手指一般挪不到 10dp，再长短距离一划就够不着。 */

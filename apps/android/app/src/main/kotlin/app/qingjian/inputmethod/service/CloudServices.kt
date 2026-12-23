@@ -7,32 +7,21 @@ import app.qingjian.inputmethod.cloud.Network
 import app.qingjian.inputmethod.cloud.SecretStore
 import app.qingjian.inputmethod.core.Engine
 import app.qingjian.inputmethod.settings.Settings
-import app.qingjian.inputmethod.voice.VoiceConfig
 
 /**
- * 联网服务的配置交给引擎：云联想、释义兜底、快捷翻译用的大模型接口，与语音识别；配置页改了跟着换。
+ * 联网服务的配置交给引擎：云联想、释义兜底、快捷翻译用的大模型接口；配置页改了跟着换。
  * 剪贴板的局域网同步不在这里（`ClipboardSync`）。
  */
 class CloudServices(private val context: Context, private val engine: Engine) {
     /** 云端配置（地址、模型、密钥）在设置页改了，云联想、释义兜底跟着换。 */
     private val cloudListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> sync() }
 
-    /** 「语音识别」设置页改了，识别方跟着换。 */
-    private val voiceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> syncVoice() }
-
     fun start() {
         SecretStore.prefs(context).registerOnSharedPreferenceChangeListener(cloudListener)
-        VoiceConfig.prefs(context).registerOnSharedPreferenceChangeListener(voiceListener)
     }
 
     fun stop() {
         SecretStore.prefs(context).unregisterOnSharedPreferenceChangeListener(cloudListener)
-        VoiceConfig.prefs(context).unregisterOnSharedPreferenceChangeListener(voiceListener)
-    }
-
-    /** 「语音识别」配好了就交给引擎；解密钥走 Keystore，配置没变 [Engine] 不重交。 */
-    fun syncVoice() {
-        engine.setVoice(VoiceConfig.load(context))
     }
 
     /**

@@ -247,29 +247,4 @@ internal object Native {
 
     /** 词库页：按 [request]（`{import}` 或 `{remove}` 的 JSON，都不带只列）先导入或删除再列，回领域词库、导入的词库与一句结果；出错返回 null。 */
     external fun dictionaries(dataDir: String, userDir: String, request: String): String?
-
-    /** 识别出的一段文字上屏（Core 转繁体、记历史与统计），回一帧。 */
-    external fun commitVoice(handle: Long, text: String): String?
-
-    /** 按「语音识别」设置换识别方（[settings] 为 null 是没配）。 */
-    external fun setVoice(handle: Long, settings: String?)
-
-    /** 「语音识别」页的测试连接，阻塞到有结果，只能在后台线程调；回 `{ok, message}`。 */
-    external fun voiceTest(settings: String): String?
-
-    /** Rust 侧的识别方（云端、离线模型）能不能用。 */
-    external fun voiceAvailable(handle: Long): Boolean
-
-    /** Rust 侧识别开始一段；之后交的录音是 [sampleRate] 的单声道 16 位 PCM。 */
-    external fun voiceStart(handle: Long, sampleRate: Int)
-
-    external fun voiceFeed(handle: Long, samples: ShortArray)
-
-    /** 说完了，等最终结果。 */
-    external fun voiceFinish(handle: Long)
-
-    external fun voiceCancel(handle: Long)
-
-    /** 识别的一件事（`{kind, text}`，kind 是 partial / final / error）；没有为 null。 */
-    external fun pollVoice(handle: Long): String?
 }

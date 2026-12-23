@@ -46,9 +46,6 @@
 
     <string name="section_try">试一试</string>
     <string name="try_hint">在这里试打</string>
-    <string name="voice_unavailable">语音输入还不能用，先在青简的「语音识别」里选好识别服务</string>
-    <string name="voice_no_permission">没有麦克风权限，到系统设置里允许青简使用麦克风</string>
-    <string name="voice_done">完成</string>
 
     <string name="page_keyboard">键盘</string>
     <string name="page_about">关于</string>
@@ -142,7 +139,6 @@
     <string name="process_text_copied">已复制译文</string>
     <string name="translate_no_cloud">快捷翻译要先在青简「设置 → 云端大模型」里填好接口和密钥</string>
     <string name="translate_needs_setup">快捷翻译要先填写云端大模型，点这里去设置</string>
-    <string name="voice_needs_setup">语音输入要先选好识别服务，点这里去设置</string>
     <string name="clipboard_limit_value">%1$d 条</string>
     <string name="section_size">尺寸</string>
     <string name="height_title">键盘高度</string>
@@ -152,7 +148,6 @@
     <string name="bottom_left">左下角</string>
     <string name="bottom_right">右下角</string>
     <string name="bottom_switch">切换输入法</string>
-    <string name="bottom_voice">语音输入</string>
     <string name="bottom_clipboard">剪贴板</string>
     <string name="bottom_hide">收起键盘</string>
     <string name="bottom_none">不放</string>
@@ -215,8 +210,6 @@
     <string name="popup_note">按下字母时在上面放大显示</string>
     <string name="keep_chinese_title">换语言时保留中文</string>
     <string name="keep_chinese_note">长按中英键换语言；开着时总在中文和选的语言之间切</string>
-    <string name="voice_hold_space_title">长按空格说话</string>
-    <string name="voice_hold_space_note">按住空格说话，松手结束；滑到「撤回输入」撤回，滑到「发送」直接发出；要先配好语音识别</string>
     <string name="swipe_input_title">滑行输入</string>
     <string name="swipe_input_note">手指不抬起，依次划过要打的字母；打不出来就照常点</string>
     <string name="flick_symbols_title">角标输入</string>
@@ -312,16 +305,6 @@
 打字时候选旁的译词会记到这里</string>
 
     <string name="page_advanced">数据</string>
-    <string name="page_voice">语音识别</string>
-    <string name="voice_provider">识别服务</string>
-    <string name="voice_provider_none">不用</string>
-    <string name="voice_provider_volcengine">火山引擎 · 豆包语音</string>
-    <string name="voice_resource">计费方式</string>
-    <string name="voice_resource_hourly">小时版（按识别时长）</string>
-    <string name="voice_resource_concurrent">并发版（按并发路数）</string>
-    <string name="voice_key">API Key</string>
-    <string name="voice_none_note">没选识别服务时语音输入用不了</string>
-    <string name="voice_note">在火山引擎开通「豆包流式语音识别」，把 API Key 填在这里，计费方式选你开通的那种；说话的录音会发给火山引擎，会产生费用</string>
     <string name="export_title">导出数据</string>
     <string name="export_value">存为 zip</string>
     <string name="export_running">导出中…</string>
@@ -351,7 +334,7 @@
 
     <string name="about_version">版本 %1$s · 预览版</string>
     <string name="about_local_title">全部在本机</string>
-    <string name="about_local_note">打字、词库、学习数据和统计都只在这台手机上；只有填了云端大模型或语音识别，才会把要翻译的文字或录音发给那家服务</string>
+    <string name="about_local_note">打字、词库、学习数据和统计都只在这台手机上；只有填了云端大模型，才会把要翻译的文字发给那家服务</string>
     <string name="about_license_title">开源许可</string>
     <string name="about_license_note">GPL-3.0-or-later</string>
 

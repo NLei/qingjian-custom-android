@@ -7,7 +7,7 @@ import android.graphics.RectF
 
 /** 工具栏、面板与 App 页面的线条图标，画在 24×24 的格子里再按尺寸缩放；与 [app.qingjian.inputmethod.keyboard.paint.KeyIcons] 同一种画法。 */
 object PanelIcons {
-    enum class Icon { BACK, CHEVRON, EXPAND, COLLAPSE, HIDE, EMOJI, KEYBOARD, SYMBOLS, RESIZE, MIC, CLIPBOARD, TRANSLATE, CLEAR, PLUS, TRASH, PEN, TOP, SPLIT, COPY, SETTINGS, GLOBE, LOCK, UNLOCK, CHECK, INFO, HOME, BOOK, USER, CHART, CLOUD, PALETTE, PHRASES, TUNE, MINUS }
+    enum class Icon { BACK, CHEVRON, EXPAND, COLLAPSE, HIDE, EMOJI, KEYBOARD, SYMBOLS, RESIZE, CLIPBOARD, TRANSLATE, CLEAR, PLUS, TRASH, PEN, TOP, SPLIT, COPY, SETTINGS, GLOBE, LOCK, UNLOCK, CHECK, INFO, HOME, BOOK, USER, CHART, CLOUD, PALETTE, PHRASES, TUNE, MINUS }
 
     private val path = Path()
     private val oval = RectF()
@@ -24,7 +24,6 @@ object PanelIcons {
             Icon.KEYBOARD -> keyboard()
             Icon.SYMBOLS -> symbols()
             Icon.RESIZE -> resize()
-            Icon.MIC -> microphone()
             Icon.CLIPBOARD -> clipboard()
             Icon.TRANSLATE -> translate()
             Icon.CLEAR -> { circle(12f, 12f, 9f); polyline(9f, 9f, 15f, 15f); polyline(15f, 9f, 9f, 15f) }
@@ -151,16 +150,6 @@ object PanelIcons {
         path.addRoundRect(oval, 1.2f, 1.2f, Path.Direction.CW)
         polyline(8.5f, 11.5f, 15.5f, 11.5f)
         polyline(8.5f, 15f, 13.5f, 15f)
-    }
-
-    /** 话筒：圆角胶囊、托架与底座。 */
-    private fun microphone() {
-        oval.set(9f, 3f, 15f, 14.5f)
-        path.addRoundRect(oval, 3f, 3f, Path.Direction.CW)
-        oval.set(5.5f, 5f, 18.5f, 17.5f)
-        path.arcTo(oval, 0f, 180f, true)
-        polyline(12f, 17.5f, 12f, 21f)
-        polyline(8.5f, 21f, 15.5f, 21f)
     }
 
     /** 六边形螺母加中间一个圈，和系统设置的齿轮区分开。 */
