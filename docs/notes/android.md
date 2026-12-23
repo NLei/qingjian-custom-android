@@ -6,7 +6,7 @@
 
 - 布局：拼音 26 键 / 九宫格 / 双拼 / 五笔 86 / 注音大千，加上英文 26 键与日语罗马音，在键盘选择面板里切。英文只切到英文（全键盘），中文布局不变。
 - 全键盘：字母键角标（首排数字、二三排符号，中文 H J 是中文引号），长按弹 大写 / 角标符号 / 小写；底排由 `bottom_row_preset` 控制，缺省谷歌风格是一个「?123」进数字页（符号从数字页的「符」进），中英键在加宽空格左边，经典分置恢复独立「符 / 123」、中英在句号与回车之间和原空格宽度。
-  按住空格左右滑挪光标（`space_cursor`，缺省开；横向挪过 14dp 且比竖向多才算，起手在空格上，与字母键起手的滑行、角标手势分得开；组句中不响应：先 `commitRaw` 再挪会把没选的字母上屏；拼音里的光标靠点拼音行挪，见下条）、按住不动进语音（见下文「语音输入」）；回车键按输入框的动作写 发送 / 搜索 / 前往 / 下一项 / 完成（`EnterLabel`），多行框画回车图标。
+  按住空格左右滑或按住不动挪光标（`space_cursor`，缺省开；横向挪过 14dp 且比竖向多才算，起手在空格上，与字母键起手的滑行、角标手势分得开；组句中不响应：先 `commitRaw` 再挪会把没选的字母上屏；拼音里的光标靠点拼音行挪，见下条）；回车键按输入框的动作写 发送 / 搜索 / 前往 / 下一项 / 完成（`EnterLabel`），多行框画回车图标。
 - 点拼音行挪光标（#881）：渲染器给出拼音行各字之间的位置（`StripMeta.preedit_edges`），候选条点在拼音行里按最近的缝走 `Native.moveCaret`，
   Core `Engine::move_cursor_to_marked` 换回缓冲区光标（全拼按字母、双拼展开全拼时按最近的音节边界、显示敲的键时按键；纠错 / 辅码 / 注音 / 九宫格对不上，不挪）；`Frame.preedit_cursor` 让候选条把光标画在中间。光标在开头时 `Session::backspace` 先挪到末尾再删（没有方向键挪回去，不然退格就卡住了）。
 - 九宫格拼音行的下划线：`Frame.preedit_pinned` 是拼音行里定下的音节（字符起止，前面留着的词 + `Engine::nine_key_pinned`），`strip::preedit` 把它切成 `PreeditStyle::Pinned` 一段。
@@ -25,10 +25,10 @@
 - 注音大千按电脑大千键位排四排，键面画注音、进引擎的是大千的 ASCII 键（Core 的 `zhuyin::map_key`）。空格走 `Session::space`：缺声调时是一声，否则上屏首选。
 - 双拼九套方案与「输入时显示按键」（`shuangpin_raw_preedit`）同 PC；键上印的声韵母从 Core 的方案表取（`Native.shuangpinKeycaps`），用 `;` 当韵母的方案二排末尾多一个 `;` 键；声韵母小字可关（`shuangpin_hints`）。
   微软双拼照手机键盘的习惯（搜狗等）把 `;` 放在 Shift 位（`Key.Letter.flickShift`）：点按永远是 `;`、上滑是 Shift，不按组句状态换含义；二排回到九个键。
-- 五笔走 Core 的形码管线，码表是随包的 `wubi86.qj`（词库仓库发的，dicts-fetch 取到 `data/generated/schemes/`，打包时放进数据目录顶层，第一次切到五笔时读）；「五笔拼音混输」开着时拼音也能打。
+- 五笔走 Core 的形码管线，码表由用户导入到私有数据目录顶层（`wubi86.qj`；本精简版不随包，第一次切到五笔时读）；「五笔拼音混输」开着时拼音也能打。
 - 日语罗马音（测试版）走 Core 的 `RomajiComposer`，不经拼音引擎；候选是小词表汉字、平假名、片假名、原样罗马音，回车上屏平假名。
 - 中英键按一下在一对语言间切（缺省 中 ↔ 英），长按竖排弹出全部语言。「换语言时保留中文」开着时另一边总是中文；当前语言与另一边存在设置里。
-- 全面屏适配开着时手势条那一截左右各放一个键（切换输入法 / 语音 / 剪贴板 / 收起键盘 / 不放），两边不能一样。
+- 全面屏适配开着时手势条那一截左右各放一个键（切换输入法 / 剪贴板 / 收起键盘 / 不放），两边不能一样。
 - 底边让出的导航栏高度在建视图时量一次（`InputPanel`），用户换了手势 / 三键导航时输入法进程不一定重建视图，三键的导航栏会盖住最下一排；所以每次弹键盘（`onStartInputView`）重量一次，变了就重建。
 - 日志：Rust 的 tracing 同时写 logcat 与 `files/logs/ime.<日期>.log`（按天、留 7 天，不经后台线程，没接住的异常记完再退）；Kotlin 经 `AppLog` → `Native.log` 写同一份。`QingjianApp` 一起来就装上，并补记 `getHistoricalProcessExitReasons` 里上回之后的退出原因（Android 11 起）。文件缺省 info，开了详细日志才记 debug（带打的字）；开关存在单独的 `diagnostics` prefs，放设置那份会触发键盘重建。「数据 → 日志 → 打包日志」见 `LogPack`：日志 + 设置清单（抹掉像密钥的项）+ 机型、省电、输入法、随包数据清单。
 - 密码、网址、邮箱与非文本输入框不过引擎。`inputType` 整个是 0 才算非文本；类别是 0 却带文本标志的（抖音直播间报 `0x20000`）照常组句。
@@ -168,17 +168,6 @@ PC 设置程序的「高级」页（配置文件、日志、输入日志）在�
   候选条在样式上写死的 19 点跟着缩放（渲染器的 `font_ref` 改动），译文截断宽度同比放大；条高按 `max(1, 倍数)` 放大，展开的候选网格同比缩放。键面上的字不跟（用户选的），另有「键面字号」（`key_text_size`，同样四档，`KeyPainter` 画字时乘倍数）。
 - 震动强度（`haptic_strength`）：标准是原来的预置 TICK / CLICK，重一档是 CLICK / HEAVY_CLICK；预置效果不能缩放，轻一档用合成振动按 0.5 缩小 tick 原语，不支持时退回小振幅短震。
 
-## 语音输入
-
-设计见 [design/voice-and-swipe.md](../design/voice-and-swipe.md)。现在的识别方是 Rust 侧的火山引擎豆包流式识别（`crates/qingjian-voice`）；「语音识别」页没配好时退回占位的 `UnavailableRecognizer`，三处入口都在工具栏的位置放一行可点的提示（`CandidateBarView.showNotice`，5 秒或出候选后收起），点了进设置页；快捷翻译没配云端同样。原来只弹 toast，一闪就过、也没有去设置的路，用户反馈像点了没反应。
-
-- 入口都进 `voice/VoiceInput`：`KeyboardView` 按住空格 400 ms 不动问 `onVoiceHold`（开着「长按空格说话」时），开不起来退回挪光标；横向滑开一格（14 dp）先到就是挪光标。工具栏话筒与全面屏底栏语音键是点按进。
-- 识别方式是 `VoiceRecognizer`（是否可用、要不要录音权限、开始、说完、取消，回调中间结果、最终结果、出错、音量）。现有 Rust 侧识别方 `EngineRecognizer`：`AudioRecord`（`VOICE_RECOGNITION` 源）录 16 kHz 单声道，每 100 ms 一截经 `Native.voiceFeed` 交 Rust、每 100 ms `pollVoice` 取结果；`voiceAvailable` 为真（配好了）时 `VoiceInput` 才选它。收尾（说完、出错、取消）一律在 `stop()` 里停录音线程，出错时也得停，不然麦克风一直开着。以后可加系统 `SpeechRecognizer`、切到系统语音输入法。
-- 中间结果用 `setComposingText` 放进输入框（走 `Composer.Host.connection`，快捷翻译、常用语编辑条开着时进编辑条）；最终结果经 `Session::commit_voice` → `Engine::commit_voice` 上屏，替换编辑中的那段。开始前组句先落下（同回车）。
-- `VoicePanel`（`PanelKind.VOICE`）由 `InputPanel.openVoice` 盖上，不经 `openPanel`；返回键、换输入框、收起键盘、键盘重建都取消这一段。两块弧是面板下方一个大圆（半径 = 面板宽）顶上离正上方 4°–28° 的两段，按着空格时 `KeyboardView` 把手指的屏幕坐标交 `VoicePanel.track` 判落在哪块（判定比画出来的宽一些），松手时按它撤回、上屏并执行动作或只上屏。右块写 `enterLabel`（快捷翻译条开着时用它的），执行动作走 `sendDefaultEditorAction`；多行框写「完成」。
-- 录音权限：`MicrophonePermissionActivity` 透明窗口代为 `requestPermissions`（自己的任务、不进最近任务，免得把 App 带到前台），结果回调给入口，给了直接开始。拒绝了入口提示没有权限。
-- 配置：「我的 → 语音识别」（`VoiceSettingsActivity`）与键盘设置里的云端大模型分开，存在 `voice` 那份 prefs（`VoiceConfig`：服务、资源 ID、密钥密文）；密钥同样经 `SecretStore.seal` 用 Keystore 那把钥匙加密。服务监听这份 prefs，`Engine.setVoice` 交 `{provider, api_key, resource_id}` 的 JSON 给 `Session::set_voice`（同一份不重交），「测试连接」走 `Native.voiceTest`（识别半秒静音，阻塞，后台线程调）。
-
 ## 滑行输入
 
 设计见 [design/voice-and-swipe.md](../design/voice-and-swipe.md)「滑行」。解码在 Core（`ShapeDecoder` 按词表打分），壳只判定、记点、画线。`Session` 按在打什么给候选词：中文是主词库的音节串、英文模式与 `decodeSwipe`（字母直接上屏）是英文词表，两份都在第一次滑行时建（`OnceLock`）。
@@ -190,4 +179,4 @@ PC 设置程序的「高级」页（配置文件、日志、输入日志）在�
 
 ## 还没做
 
-本机离线语音识别、神经重排、用户主题（PC 主题目录里自己写的主题）。
+神经重排、用户主题（PC 主题目录里自己写的主题）。

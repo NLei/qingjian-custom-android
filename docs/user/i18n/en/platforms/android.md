@@ -1,11 +1,11 @@
 ---
 title: "Android: keyboard and typing"
 order: 3
-description: "Qingjian for Android (preview): enabling it, keyboard types, candidates and glosses, dates and calculations, voice input, swipe typing and the game keyboard."
+description: "Qingjian for Android (preview): enabling it, keyboard types, candidates and glosses, dates and calculations, swipe typing and the game keyboard."
 ---
 
 Qingjian for Android is a preview with fewer features than the desktop versions, and it has no local sentence model yet, so its first choice for long sentences is weaker. It ships as an arm64 APK for Android 8.0 and later: download `qingjian-<version>-android-arm64.apk` from [GitHub Releases](https://github.com/qingjian-team/qingjian/releases/latest) and open it on the phone to install; when the system asks, allow your browser or file manager to install unknown apps. For a new version, download the new APK and install it over the old one; your typing habits and settings are kept. To build it yourself, follow the instructions in the `apps/android` folder of the source repository.
-Pinyin conversion, dictionaries, learning and statistics all happen on the phone; only translation, gloss filling, cloud suggestions and voice input go online, and they require a provider you enter yourself.
+Pinyin conversion, dictionaries, learning and statistics all happen on the phone; only translation, gloss filling and cloud suggestions go online, and they require a provider you enter yourself.
 
 The other two pages in this group: [Android: tools and AI](android-tools.md), [Android: vocabulary book and settings](android-settings.md).
 
@@ -16,7 +16,7 @@ The 试一试 (Try it) box on the home screen lets you try typing right away.
 
 ## Keyboard
 
-- The Qingjian mark at the left end of the toolbar opens the function panel, and the right end hides the keyboard. The row in between is yours to arrange: in the function panel, 常用功能 → 定制工具栏 (Common → Customize toolbar), the top row shows what's on the toolbar now; tap the "−" at the top right of a tool to remove it. Below are all the tools (emoji, switch keyboard, voice, symbols, clipboard, translate, keyboard height, saved phrases, switch input method, settings), with those already placed highlighted; tap one that isn't placed to add it to the end, or one that is to remove it, and the toolbar follows the order you added them. 恢复默认 (Restore defaults) at the top right goes back to the original layout. When you're done, tap ✓ at the top left to save and return to the keyboard; the system back button leaves without saving. With five or more tools the toolbar scrolls sideways.
+- The Qingjian mark at the left end of the toolbar opens the function panel, and the right end hides the keyboard. The row in between is yours to arrange: in the function panel, 常用功能 → 定制工具栏 (Common → Customize toolbar), the top row shows what's on the toolbar now; tap the "−" at the top right of a tool to remove it. Below are all the tools (emoji, switch keyboard, symbols, clipboard, translate, keyboard height, saved phrases, switch input method, settings), with those already placed highlighted; tap one that isn't placed to add it to the end, or one that is to remove it, and the toolbar follows the order you added them. 恢复默认 (Restore defaults) at the top right goes back to the original layout. When you're done, tap ✓ at the top left to save and return to the keyboard; the system back button leaves without saving. With five or more tools the toolbar scrolls sideways.
 - Tap the keyboard icon in the toolbar to choose an input method: pinyin 9-key, pinyin 26-key, double pinyin, Wubi (86 edition), Zhuyin (Dachen), English 26-key, Japanese romaji (beta).
 - Pressing the 中英 key switches between Chinese and another language, and the small text in the key's corner is the language it will switch to; long-press it to choose another language.
 - On the 9-key keypad, the column on the left lists the pinyin that share the keys while you type; tap one to fix that syllable. When you're not typing, it holds common punctuation, so the 9-key bottom row has no separate comma and period keys and the space bar is wider.
@@ -59,17 +59,6 @@ The 试一试 (Try it) box on the home screen lets you try typing right away.
 - On the full keyboard, type `v`, tap 123, then type a calculation such as `v1+2`; the candidates give `3` and `1+2=3`. `v123` gives Chinese numerals and the amount forms.
 - After typing `3+4` directly on the number keyboard and committing it, the candidate bar offers `7` and `3+4=7`: tap `7` to replace the expression with the result, or `3+4=7` to append `=7`. After typing `3×4=`, the candidates offer `12`. Dates (`2026-10-19`) and phone numbers aren't treated as calculations.
 
-## Voice input
-
-First choose a recognition service under 设置 → 语音识别 (Settings → Speech recognition) in the Qingjian app. Currently you can choose Volcano Engine's Doubao streaming speech recognition: enable it in the Volcano Engine console, create an API key and enter it here, choose the billing type you signed up for (hourly or concurrent), and tap 测试连接 (Test connection) to check.
-These settings are separate from the 云端大模型 (Cloud LLM) used for translation, and don't affect each other; the key is stored encrypted on the phone. Without a recognition service, tapping a voice entry point shows a line in place of the toolbar; tap it to open the 语音识别 (Speech recognition) page.
-
-- Three entry points: hold the space bar for a moment (设置 → 键盘 → 手势 → 长按空格说话 (Settings → Keyboard → Gestures → Hold space to talk), on by default), the microphone in the toolbar, and the voice key in the bottom bar on full-screen phones. The first time, the system asks whether to allow Qingjian to use the microphone.
-- As you speak, the recognized text appears in the input field (underlined, not final yet) and is finalized when you finish.
-- Holding the space bar: release to finish; slide onto 撤回输入 (Withdraw) on the left and release to discard that part; slide onto the area on the right and release to finalize and immediately perform the field's action (Send in a chat box). Sliding left and right while holding the space bar still moves the cursor.
-- Tapping in: tap the microphone or keyboard icon below when you've finished to return to the keyboard; tap ⌄ to finish and close the keyboard; the two arcs can be tapped too.
-- While you speak, the audio is sent to Volcano Engine for recognition, which uses data and incurs service charges. Recognized text counts toward your typing statistics like typed text, and is converted to Traditional Chinese when Traditional output is on.
-
 ## Swipe typing
 
 With 设置 → 键盘 → 手势 → 滑行输入 (Settings → Keyboard → Gestures → Swipe typing) on (off by default), on the full pinyin keyboard and the English keyboard you can slide your finger across a word's letters without lifting it, and when you release, the word that best matches the shape is recognized: the pinyin keyboard recognizes pinyin (swipe nihao for 你好; a single syllable works too), and the English keyboard recognizes English words.
@@ -92,4 +81,4 @@ When you play a game in landscape, the normal keyboard covers almost the whole s
 
 ## Not yet supported
 
-Offline on-device speech recognition, custom themes.
+Custom themes.

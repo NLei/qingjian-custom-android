@@ -28,7 +28,7 @@ The top of the 设置 (Settings) tab shows whether Qingjian is the current input
 - **打字 (Typing)**: 输入 (Input), 键盘 (Keyboard), 外观 (Appearance) and 词库 (Dictionaries), each its own page, described below.
 - **学语言 (Learning a language)**: the learning language; changing it changes the glosses on the keyboard immediately. Choosing 不显示 (Don't show) hides glosses and stops recording new words.
 - **剪贴板 (Clipboard)**: the clipboard and local network sync; see [Android: tools and AI](android-tools.md#Clipboard-and-saved-phrases).
-- **联网服务 (Online services)**: the cloud LLM and speech recognition, both using a provider you enter yourself; if you don't, Qingjian doesn't go online. For the cloud LLM see [Android: tools and AI](android-tools.md#Setting-up-AI-services); for speech recognition see [Android: keyboard and typing](android.md).
+- **联网服务 (Online services)**: the cloud LLM, using a provider you enter yourself; if you don't, Qingjian doesn't go online. See [Android: tools and AI](android-tools.md#Setting-up-AI-services).
 - **数据 (Data)** and **关于 (About)**, see the end of this page.
 
 The right side of each row shows the current setting, such as the input method or theme in use.
@@ -59,7 +59,7 @@ The right side of each row shows the current setting, such as the input method o
 
 - **尺寸 (Size)**: keyboard height, which you can also drag directly on the keyboard with ↕ in the toolbar; with full-screen adaptation on, a key is placed on each side of the gesture bar, and you can choose which; if both sides are set to 不放 (None), the strip goes away and the keyboard sits right above the gesture bar.
 - **按键 (Keys)**: key vibration (off / light / standard / strong; standard is the original feel), key label size (small / standard / large / extra large, separate from the candidate size), key popups, and layout (default / left-handed).
-- **手势 (Gestures)**: swipe typing, swipe up for symbols, long press for capitals, swipe up on delete to clear, slide space to move the cursor, hold space to talk, and keep Chinese when switching languages; see [Android: keyboard and typing](android.md).
+- **手势 (Gestures)**: swipe typing, swipe up for symbols, long press for capitals, swipe up on delete to clear, slide or hold space to move the cursor, and keep Chinese when switching languages; see [Android: keyboard and typing](android.md).
 - **游戏键盘 (Game keyboard)**: a small, semi-transparent floating keyboard in landscape in the apps you tick; the transparency, size, glosses and the list of apps are on this page; see [Android: keyboard and typing](android.md#Game-keyboard).
 
 ## Appearance
